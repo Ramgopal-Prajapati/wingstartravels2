@@ -3,118 +3,122 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Wing Star Travels - Admin Panel</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<title>Wing Star Travels </title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-  :root{
-    --primary:#0b3d91; --accent:#ffb703; --bg:#f4f7fb; --card:#fff; --text:#1f2937;
-    --success:#16a34a; --danger:#dc2626; --warn:#f59e0b; --muted:#6b7280;
-  }
-  body{ background:var(--bg); color:var(--text); min-height:100vh;}
-  /* LOGIN */
-  .login-wrap{ min-height:100vh; display:flex; align-items:center; justify-content:center;
-    background: linear-gradient(135deg,#0b3d91,#1e6fb8,#ffb703); padding:20px;}
-  .login-card{ background:#fff; padding:35px 30px; border-radius:18px; width:100%; max-width:400px;
-    box-shadow:0 20px 60px rgba(0,0,0,.25); animation:fadeUp .6s ease;}
-  @keyframes fadeUp{ from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
-  .logo{ text-align:center; margin-bottom:20px;}
-  .logo i{ font-size:50px; color:var(--primary); animation:fly 2s ease-in-out infinite;}
-  @keyframes fly{ 0%,100%{transform:translateX(0);} 50%{transform:translateX(8px) rotate(-10deg);} }
-  .logo h2{ color:var(--primary); margin-top:8px;}
-  .logo p{ color:var(--muted); font-size:13px;}
-  .form-group{ margin-bottom:15px;}
-  .form-group label{ display:block; margin-bottom:6px; font-size:14px; font-weight:600;}
-  .form-group input, .form-group select, .form-group textarea{
-    width:100%; padding:11px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; outline:none;
-    transition:.2s;}
-  .form-group input:focus, .form-group select:focus, .form-group textarea:focus{ border-color:var(--primary); box-shadow:0 0 0 3px rgba(11,61,145,.15);}
-  .btn{ background:var(--primary); color:#fff; padding:11px 18px; border:none; border-radius:8px; cursor:pointer;
-    font-weight:600; font-size:14px; transition:.2s; display:inline-flex; align-items:center; gap:8px;}
-  .btn:hover{ background:#082c6b; transform:translateY(-1px);}
-  .btn.full{ width:100%; justify-content:center;}
-  .btn.accent{ background:var(--accent); color:#000;}
-  .btn.danger{ background:var(--danger);}
-  .btn.success{ background:var(--success);}
-  .btn.sm{ padding:6px 10px; font-size:12px;}
-  .error{ color:var(--danger); font-size:13px; margin-top:8px; text-align:center;}
-
-  /* APP */
-  .app{ display:none; }
-  .topbar{ background:var(--primary); color:#fff; padding:12px 20px; display:flex; align-items:center; justify-content:space-between;
-    position:sticky; top:0; z-index:50; box-shadow:0 2px 10px rgba(0,0,0,.15);}
-  .topbar .brand{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px;}
-  .topbar .brand i{ color:var(--accent);}
-  .topbar .right{ display:flex; gap:10px; align-items:center;}
-  .menu-toggle{ display:none; background:none; border:none; color:#fff; font-size:22px; cursor:pointer;}
-  .layout{ display:flex; min-height:calc(100vh - 56px);}
-  .sidebar{ width:230px; background:#fff; border-right:1px solid #e5e7eb; padding:15px 0; position:sticky; top:56px;
-    height:calc(100vh - 56px); overflow-y:auto;}
-  .sidebar a{ display:flex; align-items:center; gap:10px; padding:11px 18px; color:var(--text); text-decoration:none;
-    font-size:14px; font-weight:500; border-left:3px solid transparent; transition:.2s;}
-  .sidebar a:hover{ background:#f1f5f9;}
-  .sidebar a.active{ background:#eaf1ff; color:var(--primary); border-left-color:var(--primary);}
-  .sidebar a i{ width:20px; text-align:center;}
-  .content{ flex:1; padding:20px; overflow-x:auto;}
-  .page{ display:none; animation:fadeUp .4s ease;}
-  .page.active{ display:block;}
-  h1.page-title{ font-size:22px; margin-bottom:15px; color:var(--primary); display:flex; align-items:center; gap:10px;}
-
-  /* Dashboard */
-  .stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:15px; margin-bottom:20px;}
-  .stat{ background:var(--card); padding:18px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,.05);
-    display:flex; align-items:center; gap:14px; transition:.2s;}
-  .stat:hover{ transform:translateY(-3px);}
-  .stat .ico{ width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center;
-    font-size:22px; color:#fff;}
-  .stat .v{ font-size:24px; font-weight:700;}
-  .stat .l{ font-size:13px; color:var(--muted);}
-  .c1{background:#0b3d91;} .c2{background:#16a34a;} .c3{background:#dc2626;}
-  .c4{background:#f59e0b;} .c5{background:#7c3aed;} .c6{background:#0891b2;}
-
-  /* Card / Tables */
-  .card{ background:var(--card); border-radius:12px; padding:18px; box-shadow:0 4px 12px rgba(0,0,0,.05); margin-bottom:18px;}
-  .card-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;}
-  .card-head h3{ font-size:16px; color:var(--primary);}
-  table{ width:100%; border-collapse:collapse; font-size:13px;}
-  th, td{ padding:10px 8px; text-align:left; border-bottom:1px solid #eef2f7;}
-  th{ background:#f8fafc; font-weight:600; color:#374151; position:sticky; top:0;}
-  tbody tr:hover{ background:#f9fafb;}
-  .badge{ padding:3px 9px; border-radius:20px; font-size:11px; font-weight:600; display:inline-block;}
-  .b-booked{background:#dbeafe; color:#1e40af;}
-  .b-running{background:#fef3c7; color:#92400e;}
-  .b-complete{background:#dcfce7; color:#166534;}
-  .b-cancel{background:#fee2e2; color:#991b1b;}
-  .b-stopped{background:#e5e7eb; color:#374151;}
-  .table-wrap{ overflow-x:auto;}
-  .row{ display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
-  .actions button{ margin-right:4px;}
-
-  /* Modal */
-  .modal{ display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:100; align-items:center; justify-content:center; padding:15px;}
-  .modal.open{ display:flex;}
-  .modal-box{ background:#fff; border-radius:14px; padding:22px; width:100%; max-width:600px; max-height:90vh; overflow-y:auto;}
-  .modal-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;}
-  .modal-head h3{ color:var(--primary);}
-  .close{ background:none; border:none; font-size:22px; cursor:pointer; color:var(--muted);}
-
-  /* Map */
-  #map{ height:450px; width:100%; border-radius:12px;}
-
-  /* Toast */
-  .toast{ position:fixed; top:75px; right:20px; background:#111; color:#fff; padding:12px 18px; border-radius:8px;
-    z-index:200; opacity:0; transform:translateX(20px); transition:.3s; font-size:14px;}
-  .toast.show{ opacity:1; transform:translateX(0);}
-  .toast.success{ background:var(--success);} .toast.error{ background:var(--danger);}
-
-  /* Responsive */
-  @media(max-width:820px){
-    .menu-toggle{ display:block;}
-    .sidebar{ position:fixed; left:-260px; top:56px; z-index:40; transition:.3s; height:calc(100vh - 56px);}
-    .sidebar.open{ left:0;}
-    .content{ padding:14px;}
-  }
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+:root{
+  --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --accent:#f59e0b; --accent2:#fbbf24;
+  --text:#f1f5f9; --muted:#94a3b8; --green:#10b981; --red:#ef4444; --blue:#3b82f6; --purple:#8b5cf6;
+  --border:#334155;
+}
+body{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:var(--text);min-height:100vh}
+/* Login */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-card{background:var(--panel);padding:40px 35px;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);width:100%;max-width:420px;border:1px solid var(--border);animation:fadeUp .6s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.logo{text-align:center;margin-bottom:25px}
+.logo i{font-size:50px;color:var(--accent);animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo h1{font-size:24px;margin-top:10px;background:linear-gradient(90deg,#f59e0b,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo p{color:var(--muted);font-size:13px;margin-top:4px}
+.input-group{margin-bottom:18px;position:relative}
+.input-group label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.input-group input,.input-group select,.input-group textarea{
+  width:100%;padding:12px 14px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;outline:none;transition:.2s
+}
+.input-group input:focus,.input-group select:focus,.input-group textarea:focus{border-color:var(--accent)}
+.btn{padding:11px 20px;border:none;border-radius:10px;font-weight:600;cursor:pointer;transition:.2s;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#1e293b}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(245,158,11,.4)}
+.btn-success{background:var(--green);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-info{background:var(--blue);color:#fff}
+.btn-purple{background:var(--purple);color:#fff}
+.btn-sm{padding:6px 10px;font-size:12px}
+.btn-block{width:100%;justify-content:center}
+.err{color:var(--red);font-size:13px;margin-top:8px;text-align:center;display:none}
+/* App */
+.app{display:none;min-height:100vh}
+.topbar{background:var(--panel);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.topbar .brand{display:flex;align-items:center;gap:12px}
+.topbar .brand i{color:var(--accent);font-size:24px}
+.topbar .brand h2{font-size:18px}
+.topbar .right{display:flex;align-items:center;gap:14px}
+.topbar .right .user{color:var(--muted);font-size:13px}
+.layout{display:flex;min-height:calc(100vh - 60px)}
+.sidebar{width:230px;background:var(--panel);border-right:1px solid var(--border);padding:18px 12px}
+.nav-item{padding:11px 14px;border-radius:8px;cursor:pointer;color:var(--muted);display:flex;align-items:center;gap:10px;margin-bottom:4px;transition:.2s;font-size:14px}
+.nav-item:hover{background:var(--panel2);color:var(--text)}
+.nav-item.active{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#1e293b;font-weight:600}
+.main{flex:1;padding:24px;overflow-x:auto}
+.page-title{margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.page-title h1{font-size:22px;display:flex;align-items:center;gap:10px}
+.page-title h1 i{color:var(--accent)}
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--panel);padding:20px;border-radius:14px;border:1px solid var(--border);position:relative;overflow:hidden;transition:.3s}
+.stat-card:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.stat-card .icon{position:absolute;right:-10px;bottom:-10px;font-size:70px;opacity:.08}
+.stat-card h3{color:var(--muted);font-size:13px;font-weight:500}
+.stat-card .num{font-size:30px;font-weight:700;margin-top:6px}
+.stat-card.green .num{color:var(--green)} .stat-card.blue .num{color:var(--blue)}
+.stat-card.amber .num{color:var(--accent)} .stat-card.red .num{color:var(--red)}
+.stat-card.purple .num{color:var(--purple)}
+/* Tables */
+.table-wrap{background:var(--panel);border-radius:14px;overflow:auto;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;min-width:800px}
+th,td{padding:12px 14px;text-align:left;font-size:13px;border-bottom:1px solid var(--border);white-space:nowrap}
+th{background:var(--panel2);color:var(--muted);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.5px}
+tr:hover td{background:rgba(245,158,11,.05)}
+.badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;display:inline-block}
+.badge.green{background:rgba(16,185,129,.15);color:var(--green)}
+.badge.red{background:rgba(239,68,68,.15);color:var(--red)}
+.badge.amber{background:rgba(245,158,11,.15);color:var(--accent)}
+.badge.blue{background:rgba(59,130,246,.15);color:var(--blue)}
+.badge.gray{background:rgba(148,163,184,.15);color:var(--muted)}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.icon-btn{background:var(--panel2);border:1px solid var(--border);color:var(--text);width:30px;height:30px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:12px;transition:.2s}
+.icon-btn:hover{background:var(--accent);color:#1e293b}
+.icon-btn.del:hover{background:var(--red);color:#fff}
+.icon-btn.wa:hover{background:#25D366;color:#fff}
+/* Modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.modal-bg.show{display:flex;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--panel);padding:25px;border-radius:14px;max-width:650px;width:100%;max-height:90vh;overflow-y:auto;border:1px solid var(--border);animation:fadeUp .3s}
+.modal h3{margin-bottom:18px;display:flex;align-items:center;gap:10px;color:var(--accent)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.page{display:none}
+.page.active{display:block;animation:fadeIn .3s}
+.hidden{display:none!important}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.toolbar input{padding:10px 12px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;flex:1;min-width:200px}
+.notice{background:rgba(59,130,246,.1);border:1px solid var(--blue);padding:12px 16px;border-radius:10px;margin-bottom:16px;color:#bfdbfe;font-size:13px;display:flex;align-items:center;gap:10px}
+.detail-box{background:var(--panel2);padding:14px;border-radius:10px;margin-bottom:10px}
+.detail-box .row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px dashed var(--border)}
+.detail-box .row:last-child{border:none}
+.detail-box .row span:first-child{color:var(--muted)}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--panel);border:1px solid var(--border);padding:14px 18px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:200;animation:slideIn .3s;display:flex;align-items:center;gap:10px;max-width:340px}
+.toast.success{border-left:4px solid var(--green)}
+.toast.error{border-left:4px solid var(--red)}
+.toast.info{border-left:4px solid var(--blue)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.mobile-toggle{display:none;background:none;border:none;color:var(--text);font-size:20px;cursor:pointer}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.status-dot.on{background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.5s infinite}
+.status-dot.off{background:var(--muted)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@media(max-width:900px){
+  .sidebar{position:fixed;left:-260px;top:60px;height:calc(100vh - 60px);z-index:40;transition:.3s}
+  .sidebar.show{left:0}
+  .mobile-toggle{display:block}
+  .form-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -123,20 +127,24 @@
 <div class="login-wrap" id="loginPage">
   <div class="login-card">
     <div class="logo">
-      <i class="fa-solid fa-plane-departure"></i>
-      <h2>Wing Star Travels</h2>
-      <p>Admin Control Panel</p>
+      <i class="fas fa-plane-departure"></i>
+      <h1>Wing Star Travels</h1>
+      <p>Admin Management System</p>
     </div>
-    <div class="form-group">
-      <label>User ID</label>
-      <input type="text" id="loginUser" placeholder="Enter user id"/>
-    </div>
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" id="loginPass" placeholder="Enter password"/>
-    </div>
-    <button class="btn full" onclick="doLogin()"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
-    <div class="error" id="loginErr"></div>
+    <form id="loginForm">
+      <div class="input-group">
+        <label><i class="fas fa-user"></i> User ID</label>
+        <input type="text" id="loginUser" placeholder="Enter user id" required/>
+      </div>
+      <div class="input-group">
+        <label><i class="fas fa-lock"></i> Password</label>
+        <input type="password" id="loginPass" placeholder="Enter password" required/>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">
+        <i class="fas fa-sign-in-alt"></i> Login
+      </button>
+      <p class="err" id="loginErr">Invalid credentials!</p>
+    </form>
   </div>
 </div>
 
@@ -144,480 +152,616 @@
 <div class="app" id="appPage">
   <div class="topbar">
     <div class="brand">
-      <button class="menu-toggle" onclick="document.getElementById('sb').classList.toggle('open')"><i class="fa-solid fa-bars"></i></button>
-      <i class="fa-solid fa-plane-departure"></i> Wing Star Travels
+      <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('show')"><i class="fas fa-bars"></i></button>
+      <i class="fas fa-plane-departure"></i>
+      <h2>Wing Star Travels</h2>
     </div>
     <div class="right">
-      <span style="font-size:13px;"><i class="fa-solid fa-user-shield"></i> Admin</span>
-      <button class="btn sm danger" onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+      <span class="user"><span class="status-dot on"></span><span id="dbStatus">Local</span></span>
+      <span class="user"><i class="fas fa-user-shield"></i> Admin</span>
+      <button class="btn btn-danger btn-sm" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
     </div>
   </div>
 
   <div class="layout">
-    <aside class="sidebar" id="sb">
-      <a class="nav active" data-page="dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
-      <a class="nav" data-page="cars"><i class="fa-solid fa-car"></i> Vehicles</a>
-      <a class="nav" data-page="drivers"><i class="fa-solid fa-id-card"></i> Drivers</a>
-      <a class="nav" data-page="bookings"><i class="fa-solid fa-calendar-check"></i> Bookings</a>
-      <a class="nav" data-page="newbooking"><i class="fa-solid fa-plus-circle"></i> New Booking</a>
-      <a class="nav" data-page="tracking"><i class="fa-solid fa-location-dot"></i> Live Tracking</a>
-    </aside>
+    <div class="sidebar" id="sidebar">
+      <div class="nav-item active" onclick="showPage('dashboard',this)"><i class="fas fa-chart-line"></i> Dashboard</div>
+      <div class="nav-item" onclick="showPage('bookings',this)"><i class="fas fa-calendar-check"></i> Bookings</div>
+      <div class="nav-item" onclick="showPage('vehicles',this)"><i class="fas fa-car"></i> Vehicles</div>
+      <div class="nav-item" onclick="showPage('drivers',this)"><i class="fas fa-id-card"></i> Drivers</div>
+      <div class="nav-item" onclick="showPage('tracking',this)"><i class="fas fa-map-marker-alt"></i> Live Tracking</div>
+      <div class="nav-item" onclick="showPage('settings',this)"><i class="fas fa-cog"></i> Firebase Setup</div>
+    </div>
 
-    <main class="content">
+    <div class="main">
 
       <!-- DASHBOARD -->
-      <section class="page active" id="dashboard">
-        <h1 class="page-title"><i class="fa-solid fa-gauge-high"></i> Dashboard</h1>
-        <div class="stats">
-          <div class="stat"><div class="ico c1"><i class="fa-solid fa-car"></i></div><div><div class="v" id="sCars">0</div><div class="l">Total Vehicles</div></div></div>
-          <div class="stat"><div class="ico c6"><i class="fa-solid fa-id-card"></i></div><div><div class="v" id="sDrivers">0</div><div class="l">Total Drivers</div></div></div>
-          <div class="stat"><div class="ico c1"><i class="fa-solid fa-calendar"></i></div><div><div class="v" id="sBooked">0</div><div class="l">Booked</div></div></div>
-          <div class="stat"><div class="ico c4"><i class="fa-solid fa-road"></i></div><div><div class="v" id="sRunning">0</div><div class="l">Running</div></div></div>
-          <div class="stat"><div class="ico c2"><i class="fa-solid fa-circle-check"></i></div><div><div class="v" id="sComplete">0</div><div class="l">Completed</div></div></div>
-          <div class="stat"><div class="ico c3"><i class="fa-solid fa-ban"></i></div><div><div class="v" id="sCancel">0</div><div class="l">Cancelled</div></div></div>
-          <div class="stat"><div class="ico c5"><i class="fa-solid fa-square-parking"></i></div><div><div class="v" id="sStopped">0</div><div class="l">Stopped Cars</div></div></div>
-          <div class="stat"><div class="ico c2"><i class="fa-solid fa-indian-rupee-sign"></i></div><div><div class="v" id="sRevenue">0</div><div class="l">Total Revenue</div></div></div>
+      <div class="page active" id="page-dashboard">
+        <div class="page-title"><h1><i class="fas fa-chart-line"></i> Dashboard Overview</h1></div>
+        <div class="stats-grid">
+          <div class="stat-card blue"><h3>Total Vehicles</h3><div class="num" id="s-vehicles">0</div><i class="fas fa-car icon"></i></div>
+          <div class="stat-card amber"><h3>Total Drivers</h3><div class="num" id="s-drivers">0</div><i class="fas fa-id-card icon"></i></div>
+          <div class="stat-card green"><h3>Booked</h3><div class="num" id="s-booked">0</div><i class="fas fa-calendar-check icon"></i></div>
+          <div class="stat-card purple"><h3>Running</h3><div class="num" id="s-running">0</div><i class="fas fa-road icon"></i></div>
+          <div class="stat-card green"><h3>Completed</h3><div class="num" id="s-completed">0</div><i class="fas fa-check-circle icon"></i></div>
+          <div class="stat-card red"><h3>Cancelled</h3><div class="num" id="s-cancelled">0</div><i class="fas fa-times-circle icon"></i></div>
+          <div class="stat-card amber"><h3>Total Revenue</h3><div class="num" id="s-revenue">₹0</div><i class="fas fa-rupee-sign icon"></i></div>
+          <div class="stat-card red"><h3>Due Amount</h3><div class="num" id="s-due">₹0</div><i class="fas fa-coins icon"></i></div>
         </div>
-
-        <div class="card">
-          <div class="card-head"><h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Bookings</h3></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>#</th><th>Customer</th><th>Car</th><th>Driver</th><th>From</th><th>To</th><th>Status</th><th>Total</th></tr></thead>
-              <tbody id="recentBookings"></tbody>
-            </table>
-          </div>
+        <div class="page-title"><h1 style="font-size:18px"><i class="fas fa-clock"></i> Recent Bookings</h1></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Customer</th><th>Car</th><th>Driver</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="recentBookings"></tbody>
+          </table>
         </div>
-      </section>
-
-      <!-- CARS -->
-      <section class="page" id="cars">
-        <h1 class="page-title"><i class="fa-solid fa-car"></i> Vehicles</h1>
-        <div class="card">
-          <div class="card-head">
-            <h3>All Vehicles</h3>
-            <button class="btn" onclick="openCarModal()"><i class="fa-solid fa-plus"></i> Add Vehicle</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>#</th><th>Model</th><th>Number</th><th>Seater</th><th>Category</th><th>Fuel</th><th>Status</th><th>Actions</th></tr></thead>
-              <tbody id="carsTable"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- DRIVERS -->
-      <section class="page" id="drivers">
-        <h1 class="page-title"><i class="fa-solid fa-id-card"></i> Drivers</h1>
-        <div class="card">
-          <div class="card-head">
-            <h3>All Drivers</h3>
-            <button class="btn" onclick="openDriverModal()"><i class="fa-solid fa-plus"></i> Add Driver</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>#</th><th>Name</th><th>Mobile</th><th>Experience</th><th>Aadhar</th><th>DOB</th><th>Gender</th><th>Actions</th></tr></thead>
-              <tbody id="driversTable"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+      </div>
 
       <!-- BOOKINGS -->
-      <section class="page" id="bookings">
-        <h1 class="page-title"><i class="fa-solid fa-calendar-check"></i> Bookings</h1>
-        <div class="card">
-          <div class="card-head"><h3>All Bookings</h3>
-            <button class="btn accent" onclick="showPage('newbooking')"><i class="fa-solid fa-plus"></i> New Booking</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>#</th><th>Customer</th><th>Mobile</th><th>From</th><th>To</th><th>Days</th><th>Car</th><th>Driver</th><th>Pay</th><th>Total</th><th>Paid</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead>
-              <tbody id="bookingsTable"></tbody>
-            </table>
-          </div>
+      <div class="page" id="page-bookings">
+        <div class="page-title">
+          <h1><i class="fas fa-calendar-check"></i> Bookings</h1>
+          <button class="btn btn-primary" onclick="openBookingModal()"><i class="fas fa-plus"></i> New Booking</button>
         </div>
-      </section>
+        <div class="toolbar">
+          <input type="text" id="searchBookings" placeholder="🔍 Search bookings..." oninput="renderBookings()"/>
+          <button class="btn btn-success btn-sm" onclick="downloadCSV()"><i class="fas fa-file-csv"></i> Download CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Customer</th><th>Number</th><th>Pickup</th><th>Drop</th>
+              <th>Driver</th><th>Driver No.</th><th>Car</th><th>Model</th>
+              <th>From-To</th><th>Total</th><th>Due</th><th>Booked On</th>
+              <th>Status</th><th>WA Customer</th><th>WA Driver</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="bookingsTable"></tbody>
+          </table>
+        </div>
+      </div>
 
-      <!-- NEW BOOKING -->
-      <section class="page" id="newbooking">
-        <h1 class="page-title"><i class="fa-solid fa-plus-circle"></i> New Booking</h1>
-        <div class="card">
-          <div class="row">
-            <div class="form-group"><label>Customer Name</label><input id="bCust"/></div>
-            <div class="form-group"><label>Customer Mobile</label><input id="bMob" placeholder="10 digit"/></div>
-            <div class="form-group"><label>From Date</label><input type="date" id="bFrom"/></div>
-            <div class="form-group"><label>To Date</label><input type="date" id="bTo"/></div>
-            <div class="form-group"><label>Days</label><input type="number" id="bDays" min="1"/></div>
-            <div class="form-group"><label>Select Car</label><select id="bCar"></select></div>
-            <div class="form-group"><label>Select Driver</label><select id="bDriver"></select></div>
-            <div class="form-group"><label>Payment Method</label>
-              <select id="bMethod"><option>Cash</option><option>Online</option><option>UPI</option><option>Card</option></select>
-            </div>
-            <div class="form-group"><label>Total Amount</label><input type="number" id="bTotal"/></div>
-            <div class="form-group"><label>Advance / Paid</label><input type="number" id="bPaid"/></div>
-            <div class="form-group"><label>Status</label>
-              <select id="bStatus"><option>Booked</option><option>Running</option><option>Completed</option><option>Cancelled</option></select>
-            </div>
-            <div class="form-group"><label>Pickup Address</label><input id="bPick"/></div>
-          </div>
-          <button class="btn success" onclick="saveBooking()"><i class="fa-solid fa-save"></i> Save & Notify on WhatsApp</button>
+      <!-- VEHICLES -->
+      <div class="page" id="page-vehicles">
+        <div class="page-title">
+          <h1><i class="fas fa-car"></i> Vehicles</h1>
+          <button class="btn btn-primary" onclick="openVehicleModal()"><i class="fas fa-plus"></i> Add Vehicle</button>
         </div>
-      </section>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Model</th><th>Car Number</th><th>Seater</th><th>Category</th><th>Fuel</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="vehiclesTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- DRIVERS -->
+      <div class="page" id="page-drivers">
+        <div class="page-title">
+          <h1><i class="fas fa-id-card"></i> Drivers</h1>
+          <button class="btn btn-primary" onclick="openDriverModal()"><i class="fas fa-plus"></i> Add Driver</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Experience</th><th>Aadhar</th><th>DOB</th><th>Gender</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="driversTable"></tbody>
+          </table>
+        </div>
+      </div>
 
       <!-- TRACKING -->
-      <section class="page" id="tracking">
-        <h1 class="page-title"><i class="fa-solid fa-location-dot"></i> Live Tracking</h1>
-        <div class="card">
-          <div class="card-head">
-            <h3>Track Driver Location</h3>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <select id="trackDriver" style="padding:8px; border:1px solid #d1d5db; border-radius:8px;"></select>
-              <button class="btn sm" onclick="loadDriverLocation()"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
-              <button class="btn sm accent" onclick="shareMyLocation()"><i class="fa-solid fa-share-location"></i> Share My GPS</button>
-            </div>
-          </div>
-          <div id="map"></div>
-          <p style="margin-top:10px; font-size:12px; color:var(--muted);">
-            <i class="fa-solid fa-circle-info"></i> Drivers share their live GPS via this page on their phones. Admin sees their latest position here.
-          </p>
+      <div class="page" id="page-tracking">
+        <div class="page-title"><h1><i class="fas fa-map-marker-alt"></i> Live Vehicle Tracking</h1></div>
+        <div class="notice"><i class="fas fa-info-circle"></i> Uses browser Geolocation API (free). Click "Locate" on any vehicle (driver-side) to update its live position.</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Car</th><th>Driver</th><th>Latitude</th><th>Longitude</th><th>Last Updated</th><th>Map</th><th>Update</th></tr></thead>
+            <tbody id="trackingTable"></tbody>
+          </table>
         </div>
-      </section>
+      </div>
 
-    </main>
-  </div>
-</div>
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="page-title"><h1><i class="fas fa-cog"></i> Firebase Configuration</h1></div>
+        <div class="notice"><i class="fas fa-info-circle"></i> Replace these with your Firebase Realtime Database (Spark Free Plan) credentials. Data syncs in real-time when connected. Until then, data stays in local session storage and clears on database connect.</div>
+        <div class="table-wrap" style="padding:20px">
+          <div class="form-grid">
+            <div class="input-group full"><label>databaseURL (Realtime DB URL)</label><input id="fb_dbUrl" placeholder="https://your-project-default-rtdb.firebaseio.com"/></div>
+            <div class="input-group"><label>apiKey</label><input id="fb_apiKey" placeholder="AIzaSy..."/></div>
+            <div class="input-group"><label>authDomain</label><input id="fb_authDomain" placeholder="your-project.firebaseapp.com"/></div>
+            <div class="input-group"><label>projectId</label><input id="fb_projectId" placeholder="your-project-id"/></div>
+            <div class="input-group"><label>appId</label><input id="fb_appId" placeholder="1:xxxx:web:xxxx"/></div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="connectFirebase()"><i class="fas fa-plug"></i> Connect & Sync</button>
+            <button class="btn btn-danger" onclick="disconnectFirebase()"><i class="fas fa-unlink"></i> Disconnect</button>
+          </div>
+          <p style="margin-top:14px;color:var(--muted);font-size:13px"><strong>Status:</strong> <span id="fbStatusText">Not connected — using local session storage</span></p>
+        </div>
+      </div>
 
-<!-- CAR MODAL -->
-<div class="modal" id="carModal">
-  <div class="modal-box">
-    <div class="modal-head"><h3><i class="fa-solid fa-car"></i> <span id="carModalTitle">Add Vehicle</span></h3><button class="close" onclick="closeModal('carModal')">&times;</button></div>
-    <input type="hidden" id="carId"/>
-    <div class="row">
-      <div class="form-group"><label>Model</label><input id="carModel"/></div>
-      <div class="form-group"><label>Car Number</label><input id="carNum"/></div>
-      <div class="form-group"><label>Seater</label><input type="number" id="carSeat"/></div>
-      <div class="form-group"><label>Category</label><select id="carCat"><option>AC</option><option>Non-AC</option></select></div>
-      <div class="form-group"><label>Fuel</label><select id="carFuel"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>EV</option></select></div>
-      <div class="form-group"><label>Status</label><select id="carStatus"><option>Stopped</option><option>Booked</option><option>Running</option></select></div>
     </div>
-    <button class="btn success full" onclick="saveCar()"><i class="fa-solid fa-save"></i> Save</button>
   </div>
 </div>
 
-<!-- DRIVER MODAL -->
-<div class="modal" id="driverModal">
-  <div class="modal-box">
-    <div class="modal-head"><h3><i class="fa-solid fa-id-card"></i> <span id="driverModalTitle">Add Driver</span></h3><button class="close" onclick="closeModal('driverModal')">&times;</button></div>
-    <input type="hidden" id="drvId"/>
-    <div class="row">
-      <div class="form-group"><label>Name</label><input id="drvName"/></div>
-      <div class="form-group"><label>Mobile</label><input id="drvMobile" placeholder="10 digit"/></div>
-      <div class="form-group"><label>Experience (years)</label><input type="number" id="drvExp"/></div>
-      <div class="form-group"><label>Aadhar Number</label><input id="drvAadhar"/></div>
-      <div class="form-group"><label>DOB</label><input type="date" id="drvDob"/></div>
-      <div class="form-group"><label>Gender</label><select id="drvGender"><option>Male</option><option>Female</option><option>Other</option></select></div>
-      <div class="form-group"><label>License Number</label><input id="drvLic"/></div>
-      <div class="form-group"><label>Address</label><input id="drvAddr"/></div>
-    </div>
-    <button class="btn success full" onclick="saveDriver()"><i class="fa-solid fa-save"></i> Save</button>
-  </div>
+<!-- MODALS -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalContent"></div>
 </div>
-
-<div class="toast" id="toast"></div>
-
-<!-- Firebase + Leaflet -->
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
-/* ====== FIREBASE CONFIG - REPLACE WITH YOUR FREE PLAN CREDENTIALS ====== */
-const firebaseConfig = {
-  apiKey: "AIzaSyCy9XP-MbqQmG65v0tvBlQQIHIEPIf7Rj4",
-  authDomain: "wing-star-travels.firebaseapp.com",
-  projectId: "wing-star-travels",
-  storageBucket: "wing-star-travels.firebasestorage.app",
-  messagingSenderId: "785138512529",
-  appId: "1:785138512529:web:3e6df6b4c7624b1ed78530",
-  measurementId: "G-HYQ69MKZ3F"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-
-/* ====== AUTH ====== */
+/* ========= AUTH ========= */
 const ADMIN_USER = "Wings123";
 const ADMIN_PASS = "Wings@321123";
 
-function doLogin(){
+document.getElementById('loginForm').addEventListener('submit', e=>{
+  e.preventDefault();
   const u = document.getElementById('loginUser').value.trim();
-  const p = document.getElementById('loginPass').value.trim();
+  const p = document.getElementById('loginPass').value;
   if(u===ADMIN_USER && p===ADMIN_PASS){
     sessionStorage.setItem('wst_auth','1');
     showApp();
   } else {
-    document.getElementById('loginErr').innerText = "Invalid User ID or Password";
+    document.getElementById('loginErr').style.display='block';
   }
-}
-function doLogout(){ sessionStorage.removeItem('wst_auth'); location.reload(); }
+});
+function logout(){ sessionStorage.removeItem('wst_auth'); location.reload(); }
 function showApp(){
   document.getElementById('loginPage').style.display='none';
   document.getElementById('appPage').style.display='block';
-  initApp();
+  renderAll();
 }
-window.addEventListener('load',()=>{ if(sessionStorage.getItem('wst_auth')==='1') showApp(); });
+if(sessionStorage.getItem('wst_auth')==='1'){ showApp(); }
 
-/* ====== NAV ====== */
-document.querySelectorAll('.nav').forEach(a=>{
-  a.addEventListener('click',()=>showPage(a.dataset.page));
-});
-function showPage(id){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  const n = document.querySelector(`.nav[data-page="${id}"]`); if(n) n.classList.add('active');
-  document.getElementById('sb').classList.remove('open');
-  if(id==='tracking') setTimeout(()=>map && map.invalidateSize(), 200);
+/* ========= STORAGE (Local session + optional Firebase) ========= */
+let state = { vehicles:[], drivers:[], bookings:[] };
+let firebaseConnected = false;
+let fbBase = ''; // REST base
+let fbUnsub = null;
+
+function loadLocal(){
+  const s = sessionStorage.getItem('wst_data');
+  if(s){ state = JSON.parse(s); }
+  else { seedDemo(); saveLocal(); }
 }
-
-/* ====== TOAST ====== */
-function toast(msg, type=''){
-  const t=document.getElementById('toast');
-  t.className='toast show '+type; t.innerText=msg;
-  setTimeout(()=>t.className='toast',2800);
+function saveLocal(){
+  if(!firebaseConnected) sessionStorage.setItem('wst_data', JSON.stringify(state));
 }
-
-/* ====== STATE ====== */
-let cars=[], drivers=[], bookings=[];
-
-function initApp(){
-  db.ref('cars').on('value',s=>{ cars=toArr(s.val()); renderCars(); fillCarDropdowns(); renderDashboard(); });
-  db.ref('drivers').on('value',s=>{ drivers=toArr(s.val()); renderDrivers(); fillDriverDropdowns(); renderDashboard(); });
-  db.ref('bookings').on('value',s=>{ bookings=toArr(s.val()); renderBookings(); renderDashboard(); });
-  initMap();
+function seedDemo(){
+  state.vehicles = [
+    {id:uid(),model:'Toyota Innova Crysta',number:'MH12AB1234',seater:7,category:'AC',fuel:'Diesel',status:'Available'},
+    {id:uid(),model:'Maruti Swift Dzire',number:'MH14CD5678',seater:4,category:'AC',fuel:'Petrol',status:'Available'},
+    {id:uid(),model:'Mahindra Bolero',number:'MH09EF9012',seater:7,category:'Non-AC',fuel:'CNG',status:'Available'}
+  ];
+  state.drivers = [
+    {id:uid(),name:'Ramesh Kumar',phone:'919876543210',experience:'8 years',aadhar:'1234-5678-9012',dob:'1985-06-15',gender:'Male',status:'Available'},
+    {id:uid(),name:'Suresh Patil',phone:'919812345678',experience:'5 years',aadhar:'2345-6789-0123',dob:'1990-03-22',gender:'Male',status:'Available'},
+    {id:uid(),name:'Anita Sharma',phone:'919823456789',experience:'4 years',aadhar:'3456-7890-1234',dob:'1992-11-08',gender:'Female',status:'Available'}
+  ];
+  const v = state.vehicles[0], d = state.drivers[0];
+  state.bookings = [{
+    id:uid(), customer:'Rahul Mehta', customerPhone:'919900112233',
+    pickup:'Mumbai Airport T2', drop:'Pune Hinjewadi',
+    vehicleId:v.id, driverId:d.id,
+    dateFrom:'2026-06-20', dateTo:'2026-06-20', days:1,
+    total:4500, advance:1000, paid:1000, due:3500,
+    payMethod:'Online', payMode:'Advance',
+    status:'Booked', bookedOn:new Date().toISOString(),
+    waCustSent:false, waDrvSent:false
+  }];
 }
-function toArr(obj){ if(!obj) return []; return Object.keys(obj).map(k=>({id:k,...obj[k]})); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 
-/* ====== CARS CRUD ====== */
-function openCarModal(c){
-  document.getElementById('carModalTitle').innerText = c? 'Edit Vehicle':'Add Vehicle';
-  document.getElementById('carId').value = c? c.id:'';
-  document.getElementById('carModel').value = c? c.model:'';
-  document.getElementById('carNum').value = c? c.number:'';
-  document.getElementById('carSeat').value = c? c.seater:'';
-  document.getElementById('carCat').value = c? c.category:'AC';
-  document.getElementById('carFuel').value = c? c.fuel:'Petrol';
-  document.getElementById('carStatus').value = c? c.status:'Stopped';
-  document.getElementById('carModal').classList.add('open');
+/* ========= FIREBASE (REST API — no SDK needed for Spark/free plan) ========= */
+function loadFbConfig(){
+  const c = JSON.parse(localStorage.getItem('wst_fb')||'{}');
+  for(const k in c) { const el = document.getElementById('fb_'+k); if(el) el.value=c[k]; }
+  return c;
 }
-function closeModal(id){ document.getElementById(id).classList.remove('open'); }
-function saveCar(){
-  const id=document.getElementById('carId').value;
-  const data={
-    model:val('carModel'), number:val('carNum'), seater:val('carSeat'),
-    category:val('carCat'), fuel:val('carFuel'), status:val('carStatus')
+async function connectFirebase(){
+  const dbUrl = document.getElementById('fb_dbUrl').value.trim().replace(/\/$/,'');
+  if(!dbUrl){ toast('Enter databaseURL first','error'); return; }
+  const cfg = {
+    dbUrl, apiKey:document.getElementById('fb_apiKey').value.trim(),
+    authDomain:document.getElementById('fb_authDomain').value.trim(),
+    projectId:document.getElementById('fb_projectId').value.trim(),
+    appId:document.getElementById('fb_appId').value.trim()
   };
-  if(!data.model||!data.number){ toast('Model & number required','error'); return; }
-  const op = id? db.ref('cars/'+id).update(data) : db.ref('cars').push(data);
-  op.then(()=>{ closeModal('carModal'); toast(id?'Vehicle updated':'Vehicle added','success'); })
-    .catch(e=>toast(e.message,'error'));
-}
-function deleteCar(id){ if(!confirm('Delete this vehicle?'))return;
-  db.ref('cars/'+id).remove().then(()=>toast('Deleted','success')); }
-function renderCars(){
-  const tb=document.getElementById('carsTable'); tb.innerHTML='';
-  if(!cars.length){ tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:20px;color:#888;">No vehicles yet</td></tr>'; return; }
-  cars.forEach((c,i)=>{
-    tb.innerHTML += `<tr>
-      <td>${i+1}</td><td>${c.model||''}</td><td>${c.number||''}</td><td>${c.seater||''}</td>
-      <td>${c.category||''}</td><td>${c.fuel||''}</td>
-      <td><span class="badge b-${(c.status||'stopped').toLowerCase()}">${c.status||'Stopped'}</span></td>
-      <td class="actions">
-        <button class="btn sm" onclick='openCarModal(${JSON.stringify(c)})'><i class="fa-solid fa-pen"></i></button>
-        <button class="btn sm danger" onclick="deleteCar('${c.id}')"><i class="fa-solid fa-trash"></i></button>
-      </td></tr>`;
-  });
-}
-
-/* ====== DRIVERS CRUD ====== */
-function openDriverModal(d){
-  document.getElementById('driverModalTitle').innerText=d?'Edit Driver':'Add Driver';
-  document.getElementById('drvId').value=d?d.id:'';
-  ['drvName','drvMobile','drvExp','drvAadhar','drvDob','drvGender','drvLic','drvAddr'].forEach(k=>document.getElementById(k).value='');
-  if(d){
-    document.getElementById('drvName').value=d.name||'';
-    document.getElementById('drvMobile').value=d.mobile||'';
-    document.getElementById('drvExp').value=d.experience||'';
-    document.getElementById('drvAadhar').value=d.aadhar||'';
-    document.getElementById('drvDob').value=d.dob||'';
-    document.getElementById('drvGender').value=d.gender||'Male';
-    document.getElementById('drvLic').value=d.license||'';
-    document.getElementById('drvAddr').value=d.address||'';
+  localStorage.setItem('wst_fb', JSON.stringify(cfg));
+  fbBase = dbUrl;
+  try{
+    // Test
+    const res = await fetch(fbBase+'/wst_data.json');
+    if(!res.ok) throw new Error('Connection failed');
+    const data = await res.json();
+    if(data && (data.vehicles||data.drivers||data.bookings)){
+      state.vehicles = objToArr(data.vehicles);
+      state.drivers = objToArr(data.drivers);
+      state.bookings = objToArr(data.bookings);
+    } else {
+      // push current local state to firebase
+      await fetch(fbBase+'/wst_data.json',{method:'PUT',body:JSON.stringify({
+        vehicles:arrToObj(state.vehicles),
+        drivers:arrToObj(state.drivers),
+        bookings:arrToObj(state.bookings)
+      })});
+    }
+    firebaseConnected = true;
+    sessionStorage.removeItem('wst_data'); // clear session on connect
+    document.getElementById('dbStatus').textContent = 'Firebase';
+    document.getElementById('fbStatusText').textContent = '✅ Connected to Firebase Realtime DB';
+    toast('Connected to Firebase!','success');
+    renderAll();
+  }catch(e){
+    toast('Failed to connect: '+e.message,'error');
   }
-  document.getElementById('driverModal').classList.add('open');
 }
-function saveDriver(){
-  const id=document.getElementById('drvId').value;
-  const data={
-    name:val('drvName'), mobile:val('drvMobile'), experience:val('drvExp'),
-    aadhar:val('drvAadhar'), dob:val('drvDob'), gender:val('drvGender'),
-    license:val('drvLic'), address:val('drvAddr')
+function disconnectFirebase(){
+  firebaseConnected=false; fbBase='';
+  document.getElementById('dbStatus').textContent = 'Local';
+  document.getElementById('fbStatusText').textContent = 'Not connected — using local session storage';
+  saveLocal();
+  toast('Disconnected from Firebase','info');
+}
+function objToArr(o){ if(!o) return []; return Object.keys(o).map(k=>({...o[k],id:k})); }
+function arrToObj(a){ const o={}; a.forEach(x=>{const{id,...r}=x;o[id]=r}); return o; }
+
+async function fbWrite(collection, id, data){
+  if(!firebaseConnected) return;
+  const {id:_, ...rest} = data;
+  await fetch(`${fbBase}/wst_data/${collection}/${id}.json`,{method:'PUT',body:JSON.stringify(rest)});
+}
+async function fbDelete(collection, id){
+  if(!firebaseConnected) return;
+  await fetch(`${fbBase}/wst_data/${collection}/${id}.json`,{method:'DELETE'});
+}
+
+/* ========= CRUD ========= */
+async function saveItem(coll, item){
+  const arr = state[coll];
+  const idx = arr.findIndex(x=>x.id===item.id);
+  if(idx>=0) arr[idx]=item; else arr.push(item);
+  saveLocal();
+  await fbWrite(coll, item.id, item);
+  renderAll();
+}
+async function deleteItem(coll, id){
+  if(!confirm('Delete this item?')) return;
+  state[coll] = state[coll].filter(x=>x.id!==id);
+  saveLocal();
+  await fbDelete(coll, id);
+  renderAll();
+  toast('Deleted','success');
+}
+
+/* ========= MODALS ========= */
+const modalBg = document.getElementById('modalBg');
+const modalContent = document.getElementById('modalContent');
+function closeModal(){ modalBg.classList.remove('show'); }
+modalBg.addEventListener('click',e=>{ if(e.target===modalBg) closeModal(); });
+
+function openVehicleModal(v={}){
+  modalContent.innerHTML = `
+    <h3><i class="fas fa-car"></i> ${v.id?'Edit':'Add'} Vehicle</h3>
+    <div class="form-grid">
+      <div class="input-group full"><label>Model</label><input id="v_model" value="${v.model||''}"/></div>
+      <div class="input-group"><label>Car Number</label><input id="v_number" value="${v.number||''}"/></div>
+      <div class="input-group"><label>Seater</label><input type="number" id="v_seater" value="${v.seater||4}"/></div>
+      <div class="input-group"><label>Category</label><select id="v_category"><option>AC</option><option>Non-AC</option></select></div>
+      <div class="input-group"><label>Fuel</label><select id="v_fuel"><option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option></select></div>
+      <div class="input-group full"><label>Status</label><select id="v_status"><option>Available</option><option>Booked</option><option>Maintenance</option></select></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitVehicle('${v.id||''}')"><i class="fas fa-save"></i> Save</button>
+    </div>`;
+  if(v.category) document.getElementById('v_category').value=v.category;
+  if(v.fuel) document.getElementById('v_fuel').value=v.fuel;
+  if(v.status) document.getElementById('v_status').value=v.status;
+  modalBg.classList.add('show');
+}
+function submitVehicle(id){
+  const item = {
+    id: id||uid(),
+    model:val('v_model'), number:val('v_number'),
+    seater:+val('v_seater'), category:val('v_category'),
+    fuel:val('v_fuel'), status:val('v_status')
   };
-  if(!data.name||!data.mobile){ toast('Name & mobile required','error'); return; }
-  const op = id? db.ref('drivers/'+id).update(data) : db.ref('drivers').push(data);
-  op.then(()=>{ closeModal('driverModal'); toast(id?'Driver updated':'Driver added','success'); })
-    .catch(e=>toast(e.message,'error'));
-}
-function deleteDriver(id){ if(!confirm('Delete this driver?'))return;
-  db.ref('drivers/'+id).remove().then(()=>toast('Deleted','success')); }
-function renderDrivers(){
-  const tb=document.getElementById('driversTable'); tb.innerHTML='';
-  if(!drivers.length){ tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:20px;color:#888;">No drivers yet</td></tr>'; return; }
-  drivers.forEach((d,i)=>{
-    tb.innerHTML += `<tr>
-      <td>${i+1}</td><td>${d.name||''}</td><td>${d.mobile||''}</td><td>${d.experience||0} yrs</td>
-      <td>${d.aadhar||''}</td><td>${d.dob||''}</td><td>${d.gender||''}</td>
-      <td class="actions">
-        <button class="btn sm" onclick='openDriverModal(${JSON.stringify(d)})'><i class="fa-solid fa-pen"></i></button>
-        <button class="btn sm danger" onclick="deleteDriver('${d.id}')"><i class="fa-solid fa-trash"></i></button>
-      </td></tr>`;
-  });
+  if(!item.model||!item.number){toast('Fill model and number','error');return;}
+  saveItem('vehicles',item); closeModal(); toast('Vehicle saved','success');
 }
 
-/* ====== DROPDOWNS ====== */
-function fillCarDropdowns(){
-  const s=document.getElementById('bCar'); s.innerHTML='<option value="">-- Select --</option>';
-  cars.forEach(c=>s.innerHTML+=`<option value="${c.id}">${c.number} - ${c.model} (${c.category})</option>`);
+function openDriverModal(d={}){
+  modalContent.innerHTML = `
+    <h3><i class="fas fa-id-card"></i> ${d.id?'Edit':'Add'} Driver</h3>
+    <div class="form-grid">
+      <div class="input-group"><label>Name</label><input id="d_name" value="${d.name||''}"/></div>
+      <div class="input-group"><label>Phone (with country code, e.g. 919876543210)</label><input id="d_phone" value="${d.phone||''}"/></div>
+      <div class="input-group"><label>Experience</label><input id="d_exp" value="${d.experience||''}"/></div>
+      <div class="input-group"><label>Aadhar Number</label><input id="d_aadhar" value="${d.aadhar||''}"/></div>
+      <div class="input-group"><label>DOB</label><input type="date" id="d_dob" value="${d.dob||''}"/></div>
+      <div class="input-group"><label>Gender</label><select id="d_gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="input-group full"><label>Status</label><select id="d_status"><option>Available</option><option>On Trip</option><option>Off Duty</option></select></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitDriver('${d.id||''}')"><i class="fas fa-save"></i> Save</button>
+    </div>`;
+  if(d.gender) document.getElementById('d_gender').value=d.gender;
+  if(d.status) document.getElementById('d_status').value=d.status;
+  modalBg.classList.add('show');
 }
-function fillDriverDropdowns(){
-  const s=document.getElementById('bDriver'); s.innerHTML='<option value="">-- Select --</option>';
-  const t=document.getElementById('trackDriver'); t.innerHTML='<option value="">-- Select Driver --</option>';
-  drivers.forEach(d=>{
-    s.innerHTML+=`<option value="${d.id}">${d.name} - ${d.mobile}</option>`;
-    t.innerHTML+=`<option value="${d.id}">${d.name}</option>`;
-  });
+function submitDriver(id){
+  const item={id:id||uid(),name:val('d_name'),phone:val('d_phone'),
+    experience:val('d_exp'),aadhar:val('d_aadhar'),dob:val('d_dob'),
+    gender:val('d_gender'),status:val('d_status')};
+  if(!item.name||!item.phone){toast('Fill name and phone','error');return;}
+  saveItem('drivers',item); closeModal(); toast('Driver saved','success');
 }
 
-/* ====== BOOKINGS ====== */
-function saveBooking(){
-  const carId=val('bCar'), drvId=val('bDriver');
-  const car=cars.find(c=>c.id===carId), drv=drivers.find(d=>d.id===drvId);
-  const total=+val('bTotal')||0, paid=+val('bPaid')||0;
-  const data={
-    customer:val('bCust'), mobile:val('bMob'), fromDate:val('bFrom'), toDate:val('bTo'),
-    days:val('bDays'), carId, carNumber:car?car.number:'', carModel:car?car.model:'', category:car?car.category:'',
-    driverId:drvId, driverName:drv?drv.name:'', driverMobile:drv?drv.mobile:'',
-    method:val('bMethod'), total, paid, due: total-paid,
-    status:val('bStatus'), pickup:val('bPick'), createdAt: Date.now()
+function openBookingModal(b={}){
+  const vehOpts = state.vehicles.map(v=>`<option value="${v.id}" ${b.vehicleId===v.id?'selected':''}>${v.number} — ${v.model}</option>`).join('');
+  const drvOpts = state.drivers.map(d=>`<option value="${d.id}" ${b.driverId===d.id?'selected':''}>${d.name} — ${d.phone}</option>`).join('');
+  modalContent.innerHTML = `
+    <h3><i class="fas fa-calendar-plus"></i> ${b.id?'Edit':'New'} Booking</h3>
+    <div class="form-grid">
+      <div class="input-group"><label>Customer Name</label><input id="b_cust" value="${b.customer||''}"/></div>
+      <div class="input-group"><label>Customer Phone (e.g. 919876543210)</label><input id="b_phone" value="${b.customerPhone||''}"/></div>
+      <div class="input-group"><label>Pickup Point</label><input id="b_pickup" value="${b.pickup||''}"/></div>
+      <div class="input-group"><label>Drop Point</label><input id="b_drop" value="${b.drop||''}"/></div>
+      <div class="input-group"><label>Date From</label><input type="date" id="b_from" value="${b.dateFrom||''}"/></div>
+      <div class="input-group"><label>Date To</label><input type="date" id="b_to" value="${b.dateTo||''}"/></div>
+      <div class="input-group full"><label>Vehicle</label><select id="b_veh">${vehOpts}</select></div>
+      <div class="input-group full"><label>Driver</label><select id="b_drv">${drvOpts}</select></div>
+      <div class="input-group"><label>Total Amount (₹)</label><input type="number" id="b_total" value="${b.total||0}"/></div>
+      <div class="input-group"><label>Advance / Paid (₹)</label><input type="number" id="b_paid" value="${b.paid||0}"/></div>
+      <div class="input-group"><label>Payment Method</label><select id="b_method"><option>Online</option><option>Cash</option></select></div>
+      <div class="input-group"><label>Payment Mode</label><select id="b_mode"><option>Advance</option><option>Paid</option><option>Due</option></select></div>
+      <div class="input-group full"><label>Status</label><select id="b_status"><option>Booked</option><option>Running</option><option>Completed</option><option>Cancelled</option></select></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitBooking('${b.id||''}')"><i class="fas fa-save"></i> Save Booking</button>
+    </div>`;
+  if(b.payMethod) document.getElementById('b_method').value=b.payMethod;
+  if(b.payMode) document.getElementById('b_mode').value=b.payMode;
+  if(b.status) document.getElementById('b_status').value=b.status;
+  modalBg.classList.add('show');
+}
+function submitBooking(id){
+  const total = +val('b_total'), paid = +val('b_paid');
+  const from = val('b_from'), to = val('b_to');
+  let days = 1;
+  if(from && to){ days = Math.max(1, Math.round((new Date(to)-new Date(from))/86400000)+1); }
+  const existing = id ? state.bookings.find(x=>x.id===id) : {};
+  const item = {
+    id: id||uid(),
+    customer:val('b_cust'), customerPhone:val('b_phone'),
+    pickup:val('b_pickup'), drop:val('b_drop'),
+    dateFrom:from, dateTo:to, days,
+    vehicleId:val('b_veh'), driverId:val('b_drv'),
+    total, paid, advance:paid, due: total-paid,
+    payMethod:val('b_method'), payMode:val('b_mode'),
+    status:val('b_status'),
+    bookedOn: existing.bookedOn || new Date().toISOString(),
+    waCustSent: existing.waCustSent || false,
+    waDrvSent: existing.waDrvSent || false
   };
-  if(!data.customer||!data.mobile||!carId||!drvId){ toast('Fill customer, mobile, car, driver','error'); return; }
-  db.ref('bookings').push(data).then(ref=>{
-    if(car) db.ref('cars/'+carId).update({status: data.status==='Running'?'Running':'Booked'});
-    toast('Booking saved','success');
-    notifyWhatsApp(data);
-    clearBookingForm();
-  }).catch(e=>toast(e.message,'error'));
+  if(!item.customer||!item.customerPhone){toast('Fill customer details','error');return;}
+  saveItem('bookings',item); closeModal(); toast('Booking saved','success');
 }
-function clearBookingForm(){
-  ['bCust','bMob','bFrom','bTo','bDays','bTotal','bPaid','bPick'].forEach(k=>document.getElementById(k).value='');
+
+/* ========= WHATSAPP (free wa.me link API) ========= */
+function sendWaCustomer(id){
+  const b = state.bookings.find(x=>x.id===id); if(!b) return;
+  const v = state.vehicles.find(x=>x.id===b.vehicleId)||{};
+  const d = state.drivers.find(x=>x.id===b.driverId)||{};
+  const msg = `🚗 *Wing Star Travels — Booking Confirmed*%0A%0A`+
+    `Dear ${b.customer},%0AYour booking is confirmed!%0A%0A`+
+    `📍 Pickup: ${b.pickup}%0A📍 Drop: ${b.drop}%0A`+
+    `📅 ${b.dateFrom} to ${b.dateTo} (${b.days} day/s)%0A%0A`+
+    `🚙 Car: ${v.model||''} (${v.number||''})%0ACategory: ${v.category||''} / ${v.fuel||''}%0A%0A`+
+    `👨‍✈️ Driver: ${d.name||''}%0A📞 Driver No: ${d.phone||''}%0A%0A`+
+    `💰 Total: ₹${b.total} | Paid: ₹${b.paid} | Due: ₹${b.due}%0A%0A`+
+    `Thank you for choosing Wing Star Travels! ✈️`;
+  window.open(`https://wa.me/${b.customerPhone}?text=${msg}`,'_blank');
+  b.waCustSent = true; saveItem('bookings',b);
 }
-function updateBookingStatus(id, status){
-  db.ref('bookings/'+id).update({status}).then(()=>toast('Status updated','success'));
+function sendWaDriver(id){
+  const b = state.bookings.find(x=>x.id===id); if(!b) return;
+  const v = state.vehicles.find(x=>x.id===b.vehicleId)||{};
+  const d = state.drivers.find(x=>x.id===b.driverId)||{};
+  const msg = `🚗 *Wing Star Travels — New Trip Assigned*%0A%0A`+
+    `Hi ${d.name},%0AYou have a new trip:%0A%0A`+
+    `👤 Customer: ${b.customer}%0A📞 Number: ${b.customerPhone}%0A%0A`+
+    `📍 Pickup: ${b.pickup}%0A📍 Drop: ${b.drop}%0A`+
+    `📅 ${b.dateFrom} to ${b.dateTo} (${b.days} day/s)%0A%0A`+
+    `🚙 Car: ${v.model||''} (${v.number||''})%0A%0A`+
+    `💰 Collect Due: ₹${b.due}%0A%0AAll the best! 🙌`;
+  window.open(`https://wa.me/${d.phone}?text=${msg}`,'_blank');
+  b.waDrvSent = true; saveItem('bookings',b);
 }
-function deleteBooking(id){ if(!confirm('Delete booking?'))return;
-  db.ref('bookings/'+id).remove().then(()=>toast('Deleted','success')); }
-function renderBookings(){
-  const tb=document.getElementById('bookingsTable'); tb.innerHTML='';
-  if(!bookings.length){ tb.innerHTML='<tr><td colspan="14" style="text-align:center;padding:20px;color:#888;">No bookings yet</td></tr>'; return; }
-  bookings.slice().reverse().forEach((b,i)=>{
-    tb.innerHTML += `<tr>
-      <td>${i+1}</td><td>${b.customer||''}</td><td>${b.mobile||''}</td>
-      <td>${b.fromDate||''}</td><td>${b.toDate||''}</td><td>${b.days||''}</td>
-      <td>${b.carNumber||''}</td><td>${b.driverName||''}</td>
-      <td>${b.method||''}</td><td>₹${b.total||0}</td><td>₹${b.paid||0}</td><td>₹${b.due||0}</td>
-      <td><span class="badge b-${(b.status||'booked').toLowerCase()}">${b.status||''}</span></td>
-      <td class="actions">
-        <button class="btn sm success" title="Notify" onclick='notifyWhatsApp(${JSON.stringify(b)})'><i class="fa-brands fa-whatsapp"></i></button>
-        <button class="btn sm" title="Running" onclick="updateBookingStatus('${b.id}','Running')"><i class="fa-solid fa-play"></i></button>
-        <button class="btn sm success" title="Complete" onclick="updateBookingStatus('${b.id}','Completed')"><i class="fa-solid fa-check"></i></button>
-        <button class="btn sm danger" title="Cancel" onclick="updateBookingStatus('${b.id}','Cancelled')"><i class="fa-solid fa-ban"></i></button>
-        <button class="btn sm danger" onclick="deleteBooking('${b.id}')"><i class="fa-solid fa-trash"></i></button>
-      </td></tr>`;
+
+/* ========= TRACKING ========= */
+function updateLocation(vehicleId){
+  if(!navigator.geolocation){toast('Geolocation not supported','error');return;}
+  toast('Requesting location...','info');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const v = state.vehicles.find(x=>x.id===vehicleId);
+    if(!v) return;
+    v.lat = pos.coords.latitude.toFixed(6);
+    v.lng = pos.coords.longitude.toFixed(6);
+    v.locUpdated = new Date().toISOString();
+    saveItem('vehicles',v);
+    toast('Location updated!','success');
+  }, err=>toast('Location error: '+err.message,'error'));
+}
+
+/* ========= CSV ========= */
+function downloadCSV(){
+  const rows = [['Customer','Phone','Pickup','Drop','Driver','DriverPhone','CarNumber','Model','From','To','Days','Total','Paid','Due','Method','Mode','Status','BookedOn']];
+  state.bookings.forEach(b=>{
+    const v = state.vehicles.find(x=>x.id===b.vehicleId)||{};
+    const d = state.drivers.find(x=>x.id===b.driverId)||{};
+    rows.push([b.customer,b.customerPhone,b.pickup,b.drop,d.name||'',d.phone||'',v.number||'',v.model||'',b.dateFrom,b.dateTo,b.days,b.total,b.paid,b.due,b.payMethod,b.payMode,b.status,b.bookedOn]);
   });
+  const csv = rows.map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='wing-star-bookings.csv'; a.click();
+  toast('CSV downloaded','success');
 }
 
-/* ====== DASHBOARD ====== */
-function renderDashboard(){
-  document.getElementById('sCars').innerText=cars.length;
-  document.getElementById('sDrivers').innerText=drivers.length;
-  const by=s=>bookings.filter(b=>(b.status||'')===s).length;
-  document.getElementById('sBooked').innerText=by('Booked');
-  document.getElementById('sRunning').innerText=by('Running');
-  document.getElementById('sComplete').innerText=by('Completed');
-  document.getElementById('sCancel').innerText=by('Cancelled');
-  document.getElementById('sStopped').innerText=cars.filter(c=>(c.status||'Stopped')==='Stopped').length;
-  document.getElementById('sRevenue').innerText='₹'+bookings.filter(b=>b.status!=='Cancelled').reduce((a,b)=>a+(+b.paid||0),0);
-  const rb=document.getElementById('recentBookings'); rb.innerHTML='';
-  bookings.slice(-6).reverse().forEach((b,i)=>{
-    rb.innerHTML += `<tr><td>${i+1}</td><td>${b.customer||''}</td><td>${b.carNumber||''}</td>
-      <td>${b.driverName||''}</td><td>${b.fromDate||''}</td><td>${b.toDate||''}</td>
-      <td><span class="badge b-${(b.status||'booked').toLowerCase()}">${b.status||''}</span></td>
-      <td>₹${b.total||0}</td></tr>`;
-  });
-  if(!bookings.length) rb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:15px;color:#888;">No bookings yet</td></tr>';
-}
-
-/* ====== WHATSAPP (free wa.me link API) ====== */
-function notifyWhatsApp(b){
-  const custMsg = `🚗 *Wing Star Travels - Booking Confirmed*%0A%0A`+
-    `Hello ${b.customer},%0AYour booking is confirmed.%0A%0A`+
-    `📅 From: ${b.fromDate}%0A📅 To: ${b.toDate}%0A🕒 Days: ${b.days}%0A`+
-    `🚙 Car: ${b.carModel} (${b.carNumber}) - ${b.category}%0A`+
-    `👨‍✈️ Driver: ${b.driverName} (${b.driverMobile})%0A`+
-    `💰 Total: ₹${b.total} | Paid: ₹${b.paid} | Due: ₹${b.due}%0A`+
-    `💳 Payment: ${b.method}%0A📍 Pickup: ${b.pickup||'-'}%0A%0AThank you!`;
-  const drvMsg = `🚗 *New Trip Assigned - Wing Star Travels*%0A%0A`+
-    `Hello ${b.driverName},%0AYou have a new booking.%0A%0A`+
-    `👤 Customer: ${b.customer} (${b.mobile})%0A`+
-    `📅 From: ${b.fromDate} To: ${b.toDate} (${b.days} days)%0A`+
-    `🚙 Car: ${b.carModel} - ${b.carNumber}%0A`+
-    `📍 Pickup: ${b.pickup||'-'}%0A💰 Total: ₹${b.total}`;
-  if(b.mobile) window.open(`https://wa.me/91${b.mobile}?text=${custMsg}`,'_blank');
-  if(b.driverMobile) setTimeout(()=>window.open(`https://wa.me/91${b.driverMobile}?text=${drvMsg}`,'_blank'),600);
-}
-
-/* ====== MAP + GPS ====== */
-let map, marker;
-function initMap(){
-  if(map) return;
-  map = L.map('map').setView([20.5937,78.9629], 5);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-}
-function loadDriverLocation(){
-  const id=document.getElementById('trackDriver').value;
-  if(!id){ toast('Select a driver','error'); return; }
-  db.ref('locations/'+id).once('value').then(s=>{
-    const loc=s.val();
-    if(!loc){ toast('No location shared yet','error'); return; }
-    if(marker) map.removeLayer(marker);
-    marker=L.marker([loc.lat, loc.lng]).addTo(map)
-      .bindPopup(`Last update: ${new Date(loc.ts).toLocaleString()}`).openPopup();
-    map.setView([loc.lat, loc.lng], 14);
-  });
-}
-function shareMyLocation(){
-  const id=document.getElementById('trackDriver').value;
-  if(!id){ toast('Select a driver first','error'); return; }
-  if(!navigator.geolocation){ toast('GPS not supported','error'); return; }
-  navigator.geolocation.getCurrentPosition(p=>{
-    db.ref('locations/'+id).set({lat:p.coords.latitude, lng:p.coords.longitude, ts:Date.now()})
-      .then(()=>{ toast('Location shared','success'); loadDriverLocation(); });
-  }, e=>toast('GPS error: '+e.message,'error'),{enableHighAccuracy:true});
-}
-
-/* ====== UTIL ====== */
+/* ========= RENDER ========= */
 function val(id){ return document.getElementById(id).value.trim(); }
+function showPage(name, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  if(window.innerWidth<=900) document.getElementById('sidebar').classList.remove('show');
+}
+function renderAll(){
+  renderStats(); renderBookings(); renderVehicles(); renderDrivers(); renderTracking(); renderRecent();
+}
+function renderStats(){
+  document.getElementById('s-vehicles').textContent = state.vehicles.length;
+  document.getElementById('s-drivers').textContent = state.drivers.length;
+  document.getElementById('s-booked').textContent = state.bookings.filter(b=>b.status==='Booked').length;
+  document.getElementById('s-running').textContent = state.bookings.filter(b=>b.status==='Running').length;
+  document.getElementById('s-completed').textContent = state.bookings.filter(b=>b.status==='Completed').length;
+  document.getElementById('s-cancelled').textContent = state.bookings.filter(b=>b.status==='Cancelled').length;
+  const rev = state.bookings.filter(b=>b.status!=='Cancelled').reduce((s,b)=>s+(+b.paid||0),0);
+  const due = state.bookings.filter(b=>b.status!=='Cancelled').reduce((s,b)=>s+(+b.due||0),0);
+  document.getElementById('s-revenue').textContent='₹'+rev.toLocaleString();
+  document.getElementById('s-due').textContent='₹'+due.toLocaleString();
+}
+function statusBadge(s){
+  const map={Booked:'blue',Running:'amber',Completed:'green',Cancelled:'red',Available:'green','On Trip':'amber','Off Duty':'gray',Maintenance:'red'};
+  return `<span class="badge ${map[s]||'gray'}">${s}</span>`;
+}
+function renderRecent(){
+  const tb = document.getElementById('recentBookings');
+  const recent = [...state.bookings].slice(-5).reverse();
+  if(!recent.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">No bookings yet</td></tr>';return;}
+  tb.innerHTML = recent.map((b,i)=>{
+    const v=state.vehicles.find(x=>x.id===b.vehicleId)||{};
+    const d=state.drivers.find(x=>x.id===b.driverId)||{};
+    return `<tr><td>${i+1}</td><td>${b.customer}</td><td>${v.number||'-'}</td><td>${d.name||'-'}</td><td>${b.dateFrom}</td><td>₹${b.total}</td><td>${statusBadge(b.status)}</td></tr>`;
+  }).join('');
+}
+function renderBookings(){
+  const q = (document.getElementById('searchBookings')?.value||'').toLowerCase();
+  const tb = document.getElementById('bookingsTable');
+  const list = state.bookings.filter(b=>{
+    if(!q) return true;
+    return JSON.stringify(b).toLowerCase().includes(q);
+  });
+  if(!list.length){tb.innerHTML='<tr><td colspan="17" style="text-align:center;color:var(--muted);padding:20px">No bookings</td></tr>';return;}
+  tb.innerHTML = list.map((b,i)=>{
+    const v=state.vehicles.find(x=>x.id===b.vehicleId)||{};
+    const d=state.drivers.find(x=>x.id===b.driverId)||{};
+    return `<tr>
+      <td>${i+1}</td><td>${b.customer}</td><td>${b.customerPhone}</td>
+      <td>${b.pickup}</td><td>${b.drop}</td>
+      <td>${d.name||'-'}</td><td>${d.phone||'-'}</td>
+      <td>${v.number||'-'}</td><td>${v.model||'-'}</td>
+      <td>${b.dateFrom} → ${b.dateTo}</td>
+      <td>₹${b.total}</td><td>₹${b.due}</td>
+      <td>${new Date(b.bookedOn).toLocaleString()}</td>
+      <td>${statusBadge(b.status)}</td>
+      <td><button class="icon-btn wa" onclick="sendWaCustomer('${b.id}')" title="Send to Customer"><i class="fab fa-whatsapp"></i></button> ${b.waCustSent?'<span class="badge green">Done</span>':'<span class="badge gray">Pending</span>'}</td>
+      <td><button class="icon-btn wa" onclick="sendWaDriver('${b.id}')" title="Send to Driver"><i class="fab fa-whatsapp"></i></button> ${b.waDrvSent?'<span class="badge green">Done</span>':'<span class="badge gray">Pending</span>'}</td>
+      <td><div class="actions">
+        <button class="icon-btn" onclick="viewBooking('${b.id}')" title="Detail"><i class="fas fa-eye"></i></button>
+        <button class="icon-btn" onclick="editBooking('${b.id}')" title="Edit"><i class="fas fa-edit"></i></button>
+        <button class="icon-btn del" onclick="deleteItem('bookings','${b.id}')" title="Delete"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function editBooking(id){ openBookingModal(state.bookings.find(x=>x.id===id)); }
+function viewBooking(id){
+  const b = state.bookings.find(x=>x.id===id);
+  const v = state.vehicles.find(x=>x.id===b.vehicleId)||{};
+  const d = state.drivers.find(x=>x.id===b.driverId)||{};
+  modalContent.innerHTML = `
+    <h3><i class="fas fa-receipt"></i> Booking Detail</h3>
+    <div class="detail-box">
+      <div class="row"><span>Customer</span><span>${b.customer}</span></div>
+      <div class="row"><span>Phone</span><span>${b.customerPhone}</span></div>
+      <div class="row"><span>Pickup → Drop</span><span>${b.pickup} → ${b.drop}</span></div>
+      <div class="row"><span>Date</span><span>${b.dateFrom} → ${b.dateTo} (${b.days}d)</span></div>
+      <div class="row"><span>Vehicle</span><span>${v.model||''} (${v.number||''})</span></div>
+      <div class="row"><span>Category / Fuel</span><span>${v.category||''} / ${v.fuel||''}</span></div>
+      <div class="row"><span>Driver</span><span>${d.name||''} (${d.phone||''})</span></div>
+      <div class="row"><span>Total / Paid / Due</span><span>₹${b.total} / ₹${b.paid} / ₹${b.due}</span></div>
+      <div class="row"><span>Payment</span><span>${b.payMethod} / ${b.payMode}</span></div>
+      <div class="row"><span>Status</span><span>${statusBadge(b.status)}</span></div>
+      <div class="row"><span>Booked On</span><span>${new Date(b.bookedOn).toLocaleString()}</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-purple" onclick="sendWaCustomer('${b.id}')"><i class="fab fa-whatsapp"></i> Send Customer</button>
+      <button class="btn btn-success" onclick="sendWaDriver('${b.id}')"><i class="fab fa-whatsapp"></i> Send Driver</button>
+      <button class="btn btn-primary" onclick="closeModal()">Close</button>
+    </div>`;
+  modalBg.classList.add('show');
+}
+function renderVehicles(){
+  const tb = document.getElementById('vehiclesTable');
+  if(!state.vehicles.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">No vehicles</td></tr>';return;}
+  tb.innerHTML = state.vehicles.map((v,i)=>`<tr>
+    <td>${i+1}</td><td>${v.model}</td><td>${v.number}</td><td>${v.seater}</td>
+    <td>${v.category}</td><td>${v.fuel}</td><td>${statusBadge(v.status)}</td>
+    <td><div class="actions">
+      <button class="icon-btn" onclick='openVehicleModal(${JSON.stringify(v)})'><i class="fas fa-edit"></i></button>
+      <button class="icon-btn del" onclick="deleteItem('vehicles','${v.id}')"><i class="fas fa-trash"></i></button>
+    </div></td>
+  </tr>`).join('');
+}
+function renderDrivers(){
+  const tb = document.getElementById('driversTable');
+  if(!state.drivers.length){tb.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px">No drivers</td></tr>';return;}
+  tb.innerHTML = state.drivers.map((d,i)=>`<tr>
+    <td>${i+1}</td><td>${d.name}</td><td>${d.phone}</td><td>${d.experience}</td>
+    <td>${d.aadhar}</td><td>${d.dob}</td><td>${d.gender}</td><td>${statusBadge(d.status)}</td>
+    <td><div class="actions">
+      <button class="icon-btn" onclick='openDriverModal(${JSON.stringify(d)})'><i class="fas fa-edit"></i></button>
+      <button class="icon-btn del" onclick="deleteItem('drivers','${d.id}')"><i class="fas fa-trash"></i></button>
+    </div></td>
+  </tr>`).join('');
+}
+function renderTracking(){
+  const tb = document.getElementById('trackingTable');
+  if(!state.vehicles.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">No vehicles</td></tr>';return;}
+  tb.innerHTML = state.vehicles.map((v,i)=>{
+    const trip = state.bookings.find(b=>b.vehicleId===v.id && (b.status==='Running'||b.status==='Booked'));
+    const drv = trip ? (state.drivers.find(d=>d.id===trip.driverId)||{}).name : '-';
+    const mapLink = v.lat ? `<a href="https://maps.google.com/?q=${v.lat},${v.lng}" target="_blank" class="icon-btn"><i class="fas fa-map"></i></a>` : '-';
+    return `<tr>
+      <td>${i+1}</td><td>${v.number}</td><td>${drv||'-'}</td>
+      <td>${v.lat||'-'}</td><td>${v.lng||'-'}</td>
+      <td>${v.locUpdated?new Date(v.locUpdated).toLocaleString():'-'}</td>
+      <td>${mapLink}</td>
+      <td><button class="btn btn-info btn-sm" onclick="updateLocation('${v.id}')"><i class="fas fa-location-arrow"></i> Locate</button></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ========= TOAST ========= */
+function toast(msg, type='info'){
+  const t = document.createElement('div');
+  t.className = 'toast '+type;
+  const icon = type==='success'?'check-circle':type==='error'?'exclamation-circle':'info-circle';
+  t.innerHTML = `<i class="fas fa-${icon}"></i> ${msg}`;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+/* ========= INIT ========= */
+loadLocal();
+loadFbConfig();
+renderAll();
 </script>
 </body>
 </html>
